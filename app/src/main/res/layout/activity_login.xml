@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#000000"
+    android:paddingHorizontal="18dp"
+    android:paddingVertical="18dp">
+
+    <!-- Centered Authenticate Card - Carbon Copy of Reference 1 -->
+    <LinearLayout
+        android:id="@+id/loginCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:background="@drawable/bg_panel_card_lg"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="18dp">
+
+        <!-- Top Handle Pill -->
+        <View
+            android:layout_width="24dp"
+            android:layout_height="2.5dp"
+            android:background="@drawable/bg_panel_pill" />
+
+        <!-- Authenticate Title -->
+        <TextView
+            android:id="@+id/headerTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:fontFamily="sans-serif-medium"
+            android:text="Authenticate"
+            android:textColor="#F8FAFC"
+            android:textSize="18.5sp" />
+
+        <!-- Pure Obsidian Input Field -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_panel_input"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="14dp">
+
+            <EditText
+                android:id="@+id/userkey"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:hint="Enter license key"
+                android:inputType="textPassword"
+                android:letterSpacing="0.06"
+                android:paddingEnd="8dp"
+                android:singleLine="true"
+                android:textColor="#F8FAFC"
+                android:textColorHint="#374151"
+                android:textSize="14sp" />
+
+            <ImageView
+                android:id="@+id/paste"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:alpha="0.32"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Toggle / Paste Key"
+                android:src="@drawable/ic_eye_slate" />
+        </LinearLayout>
+
+        <!-- Login / Error Status Button -->
+        <Button
+            android:id="@+id/login"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:layout_marginTop="13dp"
+            android:background="@drawable/bg_panel_btn"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.05"
+            android:text="LOGIN"
+            android:textAllCaps="true"
+            android:textColor="#D1D5DB"
+            android:textSize="12.5sp"
+            app:backgroundTint="@null" />
+
+        <!-- Footer inside card -->
+        <TextView
+            android:id="@+id/footer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="13dp"
+            android:letterSpacing="0.09"
+            android:text="• SECURE END-TO-END SESSION •"
+            android:textColor="#4B5563"
+            android:textSize="9sp" />
+    </LinearLayout>
+
+    <!-- Hidden GetKey view to preserve pure 1:1 login canvas while keeping Java hook safe -->
+    <TextView
+        android:id="@+id/GetKey"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:layout_centerHorizontal="true"
+        android:visibility="gone" />
+
+</RelativeLayout>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="CustomProgressBarStyle" parent="Widget.AppCompat.ProgressBar">
+        <item name="android:indeterminateTint">#94A3B8</item>
+        <item name="android:indeterminateTintMode">src_in</item>
+    </style>
+
+    <style name="AlertDialogStyle" parent="Theme.MaterialComponents.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/bg_ztrax_dialog</item>
+        <item name="android:textColorPrimary">@color/panel_text_primary</item>
+        <item name="android:textColorSecondary">@color/panel_text_secondary</item>
+        <item name="colorAccent">@color/panel_text_primary</item>
+        <item name="android:windowMinWidthMinor">86%</item>
+    </style>
+</resources>

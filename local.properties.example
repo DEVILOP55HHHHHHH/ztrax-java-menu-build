@@ -1,0 +1,2 @@
+# Copy to local.properties for local builds (GitHub Actions uses ANDROID_HOME).
+sdk.dir=/path/to/Android/Sdk

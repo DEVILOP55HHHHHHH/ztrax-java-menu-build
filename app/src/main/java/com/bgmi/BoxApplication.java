@@ -1,0 +1,252 @@
+package com.bgmi;
+
+import android.app.Application;
+import android.content.Context;
+import android.util.Log;
+
+import com.bgmi.Component.EspSettings;
+import com.bgmi.Component.IpcBridge;
+import com.bgmi.utils.Prefs;
+
+import net_62v.external.IMundoProcessCallback;
+import net_62v.external.MetaActivationManager;
+import net_62v.external.MetaCore;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+
+public class BoxApplication extends Application implements IMundoProcessCallback {
+
+    private static final String TAG = "BoxApplication";
+    public static BoxApplication gApp;
+    public static volatile boolean sSdkActivated = false;
+    private static volatile boolean sLibLoaded = false;
+    private static volatile IpcBridge sIpcBridge;
+
+    public static BoxApplication get() {
+        return gApp;
+    }
+
+    private static final String[] SUPPORTED_PACKAGES = {
+            "com.pubg.imobile",
+            "com.krafton.bgmilite",
+            "com.tencent.ig"
+    };
+
+    static {
+        try {
+            System.loadLibrary("PRIVATE_SRC_FILES");
+        } catch (Throwable t) {
+            Log.e(TAG, "loadLibrary PRIVATE_SRC_FILES failed: " + t.getMessage());
+        }
+    }
+
+    public static native String getSdkKey();
+
+    // Native IPC client (lib side) — connects to the Java belive_esp socket.
+    public static native void nativeIpcStart();
+    public static native void nativeIpcStop();
+    public static native boolean nativeIpcIsConnected();
+    public static native String nativeIpcAuthInfo();
+
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(base);
+        try {
+            new Prefs(base);
+            MetaCore.attachMetaBase(base);
+            MetaCore.setProcessLifecycleCallback(this);
+        } catch (Throwable e) {
+            Log.e(TAG, "attachBaseContext error: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        gApp = this;
+        Thread.setDefaultUncaughtExceptionHandler((thread, throwable) -> {
+            Log.e(TAG, "Handled exception in [" + (thread != null ? thread.getName() : "unknown") + "]: "
+                    + (throwable != null ? throwable.getMessage() : "null"), throwable);
+        });
+        try {
+            boolean isMainProcess = true;
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                String proc = Application.getProcessName();
+                if (proc != null && !proc.equals(getPackageName())) {
+                    isMainProcess = false;
+                }
+            }
+            if (isMainProcess) {
+                MetaActivationManager.activateSdk(getSdkKey());
+                sSdkActivated = true;
+                ensureEngineLibrary();
+                startIpcBridge();
+            }
+        } catch (Throwable e) {
+            Log.e(TAG, "MetaActivationManager error: " + e.getMessage(), e);
+        }
+    }
+
+    /** Java IPC bridge — same socket and frame protocol as the FXC_DEVIL Java source. */
+    public static void startIpcBridge() {
+        if (sIpcBridge != null) return;
+        try {
+            IpcBridge bridge = new IpcBridge(data -> {
+                // frame received from native lib, kept in Java
+            });
+            bridge.start();
+            bridge.sendSettings(new EspSettings());
+            sIpcBridge = bridge;
+            Log.i(TAG, "IpcBridge started on socket belive_esp (waiting for lib client)");
+            // NOTE: do NOT start the loader-process client here. The single-client
+            // socket must stay free for the engine lib loaded inside the virtual
+            // game process (see ensureEngineLibrary / onCreate callback).
+        } catch (Throwable t) {
+            Log.e(TAG, "IpcBridge start failed: " + t.getMessage());
+        }
+    }
+
+    /**
+     * The engine library (native belive_esp client) is bundled in assets because
+     * the hard-coded remote download URL is broken. Seed it into filesDir/loader
+     * so AppManager.hasEngineLib() passes and the virtual game can load it.
+     */
+    private static void ensureEngineLibrary() {
+        try {
+            File loaderDir = new File(gApp.getFilesDir(), "loader");
+            if (!loaderDir.exists() && !loaderDir.mkdirs()) return;
+            File target = new File(loaderDir, "libbgmi.so");
+            // Keep an existing (downloaded) engine, but replace a missing/truncated one.
+            if (target.exists() && target.isFile() && target.length() > 1024 * 1024) return;
+            try (InputStream in = gApp.getAssets().open("engine/libbgmi.so");
+                 FileOutputStream out = new FileOutputStream(target, false)) {
+                byte[] buf = new byte[65536];
+                int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                out.flush();
+            }
+            target.setReadable(true, false);
+            target.setExecutable(true, false);
+            Log.i(TAG, "Engine library seeded from assets: " + target.getAbsolutePath());
+        } catch (Throwable t) {
+            Log.e(TAG, "ensureEngineLibrary failed: " + t.getMessage());
+        }
+    }
+
+    /** Shared bridge used by the floating menu (single server on belive_esp). */
+    public static IpcBridge getIpcBridge() {
+        return sIpcBridge;
+    }
+
+    /** Forward a settings snapshot from the Java menu to the connected native lib. */
+    public static void sendSettings(EspSettings settings) {
+        if (settings == null) return;
+        startIpcBridge();
+        IpcBridge bridge = sIpcBridge;
+        if (bridge != null) {
+            bridge.sendSettings(settings);
+            Log.d(TAG, "sendSettings -> belive_esp");
+        }
+    }
+
+    /** True when the native client currently holds the IPC socket. */
+    public static boolean isIpcConnected() {
+        IpcBridge bridge = sIpcBridge;
+        if (bridge != null && bridge.isClientConnected()) return true;
+        try {
+            return nativeIpcIsConnected();
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** Called by IpcBridge when native side sends FRAME_AUTH_REQUEST. */
+    public static String getJniAuthMessage() {
+        return AuthState.getMessage();
+    }
+
+    public static String getJniAuthExpiryText() {
+        return AuthState.getExpiry();
+    }
+
+    public static boolean isJniAuthWindowActive() {
+        return AuthState.isActive();
+    }
+
+    @Override
+    public void onCreate(String packageName, String processName) {
+        try {
+            Thread.setDefaultUncaughtExceptionHandler((thread, throwable) -> {
+                Log.e(TAG, "Handled virtual exception in [" + (thread != null ? thread.getName() : "unknown") + "]: "
+                        + (throwable != null ? throwable.getMessage() : "null"), throwable);
+            });
+
+            if (packageName == null) return;
+            if (processName != null && !processName.equals(packageName)) {
+                return;
+            }
+
+            boolean isSupported = false;
+            for (String pkg : SUPPORTED_PACKAGES) {
+                if (pkg.equals(packageName)) {
+                    isSupported = true;
+                    break;
+                }
+            }
+            if (!isSupported || sLibLoaded) return;
+
+            File loaderDir = new File(getFilesDir(), "loader");
+            if (!loaderDir.exists()) return;
+            try {
+                loaderDir.setReadable(true, false);
+                loaderDir.setExecutable(true, false);
+            } catch (Throwable ignored) {}
+
+            String preferredLib = "libbgmi.so";
+            if ("com.tencent.ig".equals(packageName)) {
+                preferredLib = "libpubgm.so";
+            }
+
+            File targetLib = findSoFile(loaderDir, preferredLib);
+            if (targetLib != null && targetLib.exists() && targetLib.length() > 0) {
+                try {
+                    targetLib.setReadable(true, false);
+                    targetLib.setExecutable(true, false);
+                } catch (Throwable ignored) {}
+                try {
+                    System.load(targetLib.getAbsolutePath());
+                    sLibLoaded = true;
+                    Log.d(TAG, "Loaded " + targetLib.getName() + " for " + packageName);
+                } catch (Throwable t) {
+                    Log.e(TAG, "Failed loading " + targetLib.getName() + ": " + t.getMessage());
+                }
+            }
+        } catch (Throwable e) {
+            Log.e(TAG, "onCreate callback error: " + e.getMessage(), e);
+        }
+    }
+
+    private File findSoFile(File dir, String preferredName) {
+        File direct = new File(dir, preferredName);
+        if (direct.exists() && direct.isFile()) return direct;
+
+        File fallback = null;
+        File[] files = dir.listFiles();
+        if (files != null) {
+            for (File f : files) {
+                if (f.isFile() && f.getName().endsWith(".so")) {
+                    if (fallback == null) fallback = f;
+                } else if (f.isDirectory()) {
+                    File nested = findSoFile(f, preferredName);
+                    if (nested != null) {
+                        if (nested.getName().equals(preferredName)) return nested;
+                        if (fallback == null) fallback = nested;
+                    }
+                }
+            }
+        }
+        return fallback;
+    }
+}

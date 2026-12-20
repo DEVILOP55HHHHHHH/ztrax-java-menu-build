@@ -1,0 +1,506 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout
+    android:id="@+id/hxc_menuLayout"
+    android:layout_width="560dp"
+    android:layout_height="420dp"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <!-- Dragon decorative frame (background) -->
+    <ImageView
+        android:id="@+id/hxc_dragon_frame"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center"
+        android:alpha="0.94"
+        android:clickable="false"
+        android:contentDescription="@null"
+        android:focusable="false"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/dragon_menu_frame"
+        android:translationY="-16dp" />
+
+    <!-- Main Panel -->
+    <LinearLayout
+        android:id="@+id/hxc_menuPanel"
+        android:layout_width="392dp"
+        android:layout_height="294dp"
+        android:layout_gravity="center"
+        android:background="@drawable/viral_menu_frame"
+        android:clipToOutline="false"
+        android:orientation="vertical"
+        android:translationX="-24dp">
+
+        <!-- Header -->
+        <LinearLayout
+            android:id="@+id/hxc_menuHeader"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:background="@drawable/viral_header"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="15dp"
+            android:paddingEnd="9dp">
+
+            <View
+                android:layout_width="3dp"
+                android:layout_height="27dp"
+                android:layout_marginEnd="10dp"
+                android:background="#ffe44843" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/audiowide"
+                    android:letterSpacing="0.08"
+                    android:text="FXC ANDROID"
+                    android:textColor="#fff4f4f5"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.16"
+                    android:text="SMART CONTROL PANEL"
+                    android:textColor="#ffa1a4ad"
+                    android:textSize="8sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/hxc_ipcStatus"
+                android:layout_width="76dp"
+                android:layout_height="24dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/viper_live_badge"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:letterSpacing="0.04"
+                android:text="IPC ..."
+                android:textColor="#fff4f4f5"
+                android:textSize="7sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/hxc_closeButton"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:background="@drawable/bg_menu_close"
+                android:clickable="true"
+                android:contentDescription="Close menu"
+                android:focusable="true"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:text="×"
+                android:textColor="#ffffffff"
+                android:textSize="30sp" />
+        </LinearLayout>
+
+        <!-- Body -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+
+            <!-- Sidebar -->
+            <LinearLayout
+                android:layout_width="112dp"
+                android:layout_height="match_parent"
+                android:background="@drawable/viral_sidebar"
+                android:orientation="vertical"
+                android:paddingStart="8dp"
+                android:paddingTop="9dp"
+                android:paddingEnd="8dp">
+
+                <LinearLayout
+                    android:id="@+id/hxc_button1"
+                    style="@style/ViralSideButton"
+                    android:background="@drawable/hxc_tab_active">
+
+                    <ImageView
+                        android:id="@+id/hxc_img_1"
+                        style="@style/ViralSideIcon"
+                        android:src="@drawable/viral_ic_player" />
+
+                    <TextView
+                        style="@style/ViralSideText"
+                        android:text="Player" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/hxc_button4"
+                    style="@style/ViralSideButton"
+                    android:background="@drawable/hxc_tab_inactive">
+
+                    <ImageView
+                        android:id="@+id/hxc_img_4"
+                        style="@style/ViralSideIcon"
+                        android:src="@drawable/viral_ic_vehicle" />
+
+                    <TextView
+                        style="@style/ViralSideText"
+                        android:text="Vehicle" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/hxc_button3"
+                    style="@style/ViralSideButton"
+                    android:background="@drawable/hxc_tab_inactive">
+
+                    <ImageView
+                        android:id="@+id/hxc_img_3"
+                        style="@style/ViralSideIcon"
+                        android:src="@drawable/viral_ic_memory" />
+
+                    <TextView
+                        style="@style/ViralSideText"
+                        android:text="Memory" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/hxc_button2"
+                    style="@style/ViralSideButton"
+                    android:background="@drawable/hxc_tab_inactive">
+
+                    <ImageView
+                        android:id="@+id/hxc_img_2"
+                        style="@style/ViralSideIcon"
+                        android:src="@drawable/viral_ic_aim" />
+
+                    <TextView
+                        style="@style/ViralSideText"
+                        android:text="Aim + BT" />
+                </LinearLayout>
+
+                <ImageView
+                    android:id="@+id/hxc_closehxcpng"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="1dp"
+                    android:clickable="true"
+                    android:contentDescription="Minimize"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/viper_logo" />
+            </LinearLayout>
+
+            <!-- Content -->
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/viral_content_surface"
+                android:paddingStart="10dp"
+                android:paddingTop="10dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="6dp">
+
+                <!-- PAGE 1: Player ESP -->
+                <ScrollView
+                    android:id="@+id/hxc_layout1"
+                    style="@style/ViralPage">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/ViralPageTitle"
+                            android:text="Player ESP" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="38dp"
+                            android:orientation="horizontal">
+
+                            <androidx.appcompat.widget.SwitchCompat
+                                android:id="@+id/hxc_isLine"
+                                style="@style/ViralGridSwitch"
+                                android:text="Line" />
+
+                            <androidx.appcompat.widget.SwitchCompat
+                                android:id="@+id/hxc_isSkeleton"
+                                style="@style/ViralGridSwitch"
+                                android:text="Skeleton" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="38dp"
+                            android:orientation="horizontal">
+
+                            <androidx.appcompat.widget.SwitchCompat
+                                android:id="@+id/hxc_isHealth"
+                                style="@style/ViralGridSwitch"
+                                android:text="Health" />
+
+                            <androidx.appcompat.widget.SwitchCompat
+                                android:id="@+id/hxc_isName"
+                                style="@style/ViralGridSwitch"
+                                android:text="Name" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="38dp"
+                            android:orientation="horizontal">
+
+                            <androidx.appcompat.widget.SwitchCompat
+                                android:id="@+id/hxc_isBox"
+                                style="@style/ViralGridSwitch"
+                                android:text="Box" />
+
+                            <androidx.appcompat.widget.SwitchCompat
+                                android:id="@+id/hxc_isDistance"
+                                style="@style/ViralGridSwitch"
+                                android:text="Distance" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </ScrollView>
+
+                <!-- PAGE 4: Vehicle ESP -->
+                <ScrollView
+                    android:id="@+id/hxc_layout4"
+                    style="@style/ViralPage"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/ViralPageTitle"
+                            android:text="Vehicle ESP" />
+
+                        <androidx.appcompat.widget.SwitchCompat
+                            android:id="@+id/hxc_isVehicles"
+                            style="@style/ViralSwitch"
+                            android:text="Vehicles" />
+
+                        <androidx.appcompat.widget.SwitchCompat
+                            android:id="@+id/hxc_isItems"
+                            style="@style/ViralSwitch"
+                            android:text="Items / Loot" />
+
+                        <androidx.appcompat.widget.SwitchCompat
+                            android:id="@+id/hxc_isGrenade"
+                            style="@style/ViralSwitch"
+                            android:text="Grenade Warning" />
+                    </LinearLayout>
+                </ScrollView>
+
+                <!-- PAGE 3: Memory -->
+                <ScrollView
+                    android:id="@+id/hxc_layout3"
+                    style="@style/ViralPage"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/ViralPageTitle"
+                            android:text="Memory" />
+
+                        <androidx.appcompat.widget.SwitchCompat
+                            android:id="@+id/hxc_isTimeLimit"
+                            style="@style/ViralSwitch"
+                            android:text="6H Time Fixer" />
+
+                        <androidx.appcompat.widget.SwitchCompat
+                            android:id="@+id/hxc_isCarFlash"
+                            style="@style/ViralSwitch"
+                            android:text="Car Flash" />
+
+                        <androidx.appcompat.widget.SwitchCompat
+                            android:id="@+id/hxc_isIpadView"
+                            style="@style/ViralSwitch"
+                            android:text="Tablet View" />
+
+                        <androidx.appcompat.widget.SwitchCompat
+                            android:id="@+id/hxc_isTimeLimitHidden"
+                            style="@style/ViralHiddenSwitch"
+                            android:text="6H Fixer Hidden" />
+
+                        <androidx.appcompat.widget.SwitchCompat
+                            android:id="@+id/hxc_is120Fps"
+                            style="@style/ViralHiddenSwitch"
+                            android:text="120 FPS" />
+
+                        <androidx.appcompat.widget.SwitchCompat
+                            android:id="@+id/hxc_isSmallCrosshair"
+                            style="@style/ViralHiddenSwitch"
+                            android:text="Small Crosshair" />
+
+                        <androidx.appcompat.widget.SwitchCompat
+                            android:id="@+id/hxc_isFastFire"
+                            style="@style/ViralHiddenSwitch"
+                            android:text="Fast Fire" />
+
+                        <androidx.appcompat.widget.SwitchCompat
+                            android:id="@+id/hxc_isLessRecoil"
+                            style="@style/ViralHiddenSwitch"
+                            android:text="Less Recoil" />
+
+                        <androidx.appcompat.widget.SwitchCompat
+                            android:id="@+id/hxc_isInstantHit"
+                            style="@style/ViralHiddenSwitch"
+                            android:text="Instant Hit" />
+
+                        <androidx.appcompat.widget.SwitchCompat
+                            android:id="@+id/hxc_isIpadViewHidden"
+                            style="@style/ViralHiddenSwitch"
+                            android:text="Tablet View Hidden" />
+
+                        <LinearLayout
+                            android:id="@+id/hxc_tpphideunhide"
+                            style="@style/ViralValueRow"
+                            android:visibility="gone">
+
+                            <TextView
+                                style="@style/ViralValueLabel"
+                                android:text="View Range" />
+
+                            <TextView
+                                android:id="@+id/hxc_textIpadViewRange"
+                                style="@style/ViralValueText"
+                                android:text="120" />
+                        </LinearLayout>
+
+                        <SeekBar
+                            android:id="@+id/hxc_isIpadViewRange"
+                            style="@style/ViralSeek"
+                            android:max="130"
+                            android:min="90"
+                            android:progress="120"
+                            android:visibility="gone" />
+                    </LinearLayout>
+                </ScrollView>
+
+                <!-- PAGE 2: Aim + BT -->
+                <ScrollView
+                    android:id="@+id/hxc_layout2"
+                    style="@style/ViralPage"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/ViralPageTitle"
+                            android:text="Aim + Bullet Track" />
+
+                        <androidx.appcompat.widget.SwitchCompat
+                            android:id="@+id/hxc_isLegitTrack"
+                            style="@style/ViralSwitch"
+                            android:text="Bullet Track" />
+
+                        <androidx.appcompat.widget.SwitchCompat
+                            android:id="@+id/hxc_isAimbot"
+                            style="@style/ViralSwitch"
+                            android:text="Aimbot" />
+
+                        <LinearLayout
+                            android:id="@+id/hxc_btpercentagehide"
+                            style="@style/ViralValueRow">
+
+                            <TextView
+                                style="@style/ViralValueLabel"
+                                android:text="Hit Chance" />
+
+                            <TextView
+                                android:id="@+id/hxc_txtAimHit"
+                                style="@style/ViralValueText"
+                                android:text="33%" />
+
+                            <TextView
+                                android:id="@+id/hxc_aimHitWarning"
+                                style="@style/ViralWarning"
+                                android:text="  UNSAFE"
+                                android:visibility="gone" />
+                        </LinearLayout>
+
+                        <SeekBar
+                            android:id="@+id/hxc_aimHitSeekBar"
+                            style="@style/ViralSeek"
+                            android:max="100"
+                            android:min="10"
+                            android:progress="33"
+                            android:visibility="gone" />
+
+                        <LinearLayout
+                            android:id="@+id/hxc_bthideunhide"
+                            style="@style/ViralValueRow">
+
+                            <TextView
+                                style="@style/ViralValueLabel"
+                                android:text="Aim Distance" />
+
+                            <TextView
+                                android:id="@+id/hxc_txtAimDistance"
+                                style="@style/ViralValueText"
+                                android:text="120m" />
+
+                            <TextView
+                                android:id="@+id/hxc_aimDistanceWarning"
+                                style="@style/ViralWarning"
+                                android:text="  UNSAFE" />
+                        </LinearLayout>
+
+                        <SeekBar
+                            android:id="@+id/hxc_aimDistance"
+                            style="@style/ViralSeek"
+                            android:max="400"
+                            android:min="5"
+                            android:progress="120" />
+
+                        <LinearLayout
+                            android:id="@+id/hxc_hideignorebotknocked"
+                            android:layout_width="match_parent"
+                            android:layout_height="30dp"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/hxc_isIgnoreBot"
+                                style="@style/ViralSmallToggle"
+                                android:text="Ignore Bot" />
+
+                            <TextView
+                                android:id="@+id/hxc_isIgnoreKnocked"
+                                style="@style/ViralSmallToggle"
+                                android:text="Ignore Knocked" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/hxc_isSoundEffects"
+                            style="@style/ViralSmallToggleWide"
+                            android:text="Sound Effects" />
+                    </LinearLayout>
+                </ScrollView>
+            </FrameLayout>
+        </LinearLayout>
+
+        <!-- Bottom accent -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="2dp"
+            android:background="#ffe44843" />
+    </LinearLayout>
+</FrameLayout>

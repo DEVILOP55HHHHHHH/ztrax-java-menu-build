@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorAccent">#4A5A6D</color>
+    <color name="primary">#F8FAFC</color>
+    <color name="error">#D93E45</color>
+    <color name="black">#000000</color>
+    <color name="white">#FFFFFF</color>
+    <color name="background">#000000</color>
+    <color name="panel_bg">#000000</color>
+    <color name="panel_card">#07090C</color>
+    <color name="panel_card_header">#171F28</color>
+    <color name="panel_card_border">#262E38</color>
+    <color name="panel_row_divider">#13181F</color>
+    <color name="panel_input_bg">#020304</color>
+    <color name="panel_input_border">#252C36</color>
+    <color name="panel_btn_bg">#141B23</color>
+    <color name="panel_btn_border">#4A5A6D</color>
+    <color name="panel_btn_disabled_bg">#0B0F14</color>
+    <color name="panel_btn_disabled_border">#232C37</color>
+    <color name="panel_tab_active_bg">#1E2936</color>
+    <color name="panel_tab_active_border">#53677D</color>
+    <color name="panel_tab_idle_bg">#0B0F14</color>
+    <color name="panel_tab_idle_border">#202934</color>
+    <color name="panel_text_primary">#F8FAFC</color>
+    <color name="panel_text_secondary">#9CA3AF</color>
+    <color name="panel_text_muted">#64748B</color>
+    <color name="panel_green">#34D399</color>
+    <color name="panel_red">#D93E45</color>
+    <color name="panel_divider">#283340</color>
+    <color name="button_cyan">#D1D5DB</color>
+    <color name="button_gray">#141B23</color>
+    <color name="card_background">#07090C</color>
+    <color name="button">#D1D5DB</color>
+    <color name="primaryText">#F8FAFC</color>
+    <!-- Floating menu (ported from FXC_DEVIL) -->
+    <color name="viral_switch_thumb">#ffe44843</color>
+    <color name="viral_switch_track">#ff2a2c33</color>
+</resources>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="280dp"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="#e6101010"
+    android:paddingBottom="20dp">
+
+    <!-- Red top border -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="2px"
+        android:layout_marginBottom="3dp"
+        android:background="#ffff4d4d" />
+
+    <!-- Message -->
+    <TextView
+        android:id="@+id/hxc_popup_message"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:padding="10dp"
+        android:text="Exceeding limit may Flag your id for 7 Day Ban."
+        android:textColor="#fff2f2f2"
+        android:textSize="14sp"
+        android:fontFamily="@font/boldterik" /> <!-- Remove if font missing -->
+
+    <!-- Buttons -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingTop="10dp">
+
+        <Button
+            android:id="@+id/hxc_popup_confirm"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="10dp"
+            android:enabled="false"
+            android:backgroundTint="#ccff4d4d"
+            android:fontFamily="sans-serif-light"
+            android:text="Confirm (10)"
+            android:textColor="@android:color/white" />
+
+        <Button
+            android:id="@+id/hxc_popup_cancel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:backgroundTint="#ff262626"
+            android:fontFamily="sans-serif-light"
+            android:text="Cancel"
+            android:textColor="@android:color/white" />
+    </LinearLayout>
+</LinearLayout>
