@@ -330,31 +330,16 @@ public class AppManager {
     }
 
     /**
-     * obtainSplashLaunchIntent returns null when the engine still thinks the game is
-     * running (stale process record) or when its package registry is not ready yet.
-     * Clear the stale state and retry a couple of times before giving up.
+     * obtainSplashLaunchIntent can return null on a transient engine state race.
+     * A single plain retry is safe. Never call killAppByPkg here: in this engine it
+     * can resolve to the loader's own virtual process and crash the app instantly.
      */
     private android.content.Intent obtainSplashWithRecovery(String packageName) {
         android.content.Intent intent = MetaActivityManager.obtainSplashLaunchIntent(packageName, ctx);
         if (intent != null) return intent;
-        com.bgmi.BoxApplication.debugLog(TAG, "splash intent null (attempt 1) - clearing stale virtual process");
+        com.bgmi.BoxApplication.debugLog(TAG, "splash intent null (attempt 1) - plain retry");
         try {
-            MetaActivityManager.killAppByPkg(packageName);
-        } catch (Throwable ignored) {}
-        try {
-            Thread.sleep(350);
-        } catch (InterruptedException ignored) {}
-        intent = MetaActivityManager.obtainSplashLaunchIntent(packageName, ctx);
-        if (intent != null) return intent;
-        com.bgmi.BoxApplication.debugLog(TAG, "splash intent null (attempt 2) - re-checking virtual clone");
-        try {
-            if (!isVirtualInstalled(packageName)) installInVirtual(packageName);
-        } catch (Throwable ignored) {}
-        try {
-            MetaActivityManager.killAppByPkg(packageName);
-        } catch (Throwable ignored) {}
-        try {
-            Thread.sleep(350);
+            Thread.sleep(150);
         } catch (InterruptedException ignored) {}
         intent = MetaActivityManager.obtainSplashLaunchIntent(packageName, ctx);
         com.bgmi.BoxApplication.debugLog(TAG, "splash retry result: " + (intent != null ? "intent" : "null"));
