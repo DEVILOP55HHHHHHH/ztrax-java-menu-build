@@ -309,6 +309,11 @@ public class AppManager {
     }
 
     private boolean hasEngineLib() {
+        // The belive_esp socket client is bundled inside libPRIVATE_SRC_FILES.so
+        // and loaded at app startup — no download or external engine file needed.
+        try {
+            if (com.bgmi.BoxApplication.isLibReady()) return true;
+        } catch (Throwable ignored) {}
         try {
             File loaderDir = new File(ctx.getFilesDir(), "loader");
             if (!loaderDir.exists()) return false;
@@ -317,10 +322,8 @@ public class AppManager {
             for (File f : files) {
                 if (f.isFile() && f.getName().endsWith(".so") && f.length() > 0) return true;
             }
-            return false;
-        } catch (Throwable ignored) {
-            return false;
-        }
+        } catch (Throwable ignored) {}
+        return false;
     }
 
     public void repairFacebookLogin(Runnable onStatus, java.util.function.Consumer<String> onResult) {
