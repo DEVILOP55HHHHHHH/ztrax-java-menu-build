@@ -288,12 +288,23 @@ public class AppManager {
                 return false;
             }
 
-            android.content.Intent intent = MetaActivityManager.obtainSplashLaunchIntent(packageName, ctx);
+            android.content.Intent intent = obtainSplashWithRecovery(packageName);
             if (intent == null) {
-                sLastLaunchError = "Virtual splash intent is null";
-                Log.e(TAG, "launchVirtualApp: " + sLastLaunchError);
-                com.bgmi.BoxApplication.debugLog(TAG, "LAUNCH FAIL: " + sLastLaunchError);
-                return false;
+                // The engine refused to build a splash intent (stale "already running"
+                // record or package not yet in its registry). It may also have already
+                // launched the app internally, so a direct launch here is safe and
+                // guarantees the game actually opens instead of showing a dead error.
+                try {
+                    MetaActivityManager.launchApp(packageName);
+                    Log.i(TAG, "launchVirtualApp: direct launchApp fallback ok");
+                    com.bgmi.BoxApplication.debugLog(TAG, "LAUNCH OK: direct launchApp fallback for " + packageName);
+                    return true;
+                } catch (Throwable t) {
+                    sLastLaunchError = "Launch error: " + (t.getMessage() != null ? t.getMessage() : "unknown");
+                    Log.e(TAG, "launchVirtualApp direct fallback failed: " + t.getMessage());
+                    com.bgmi.BoxApplication.debugLog(TAG, "LAUNCH direct fallback failed", t);
+                    return false;
+                }
             }
             if (!(ctx instanceof android.app.Activity)) {
                 intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -316,6 +327,38 @@ public class AppManager {
                 return false;
             }
         }
+    }
+
+    /**
+     * obtainSplashLaunchIntent returns null when the engine still thinks the game is
+     * running (stale process record) or when its package registry is not ready yet.
+     * Clear the stale state and retry a couple of times before giving up.
+     */
+    private android.content.Intent obtainSplashWithRecovery(String packageName) {
+        android.content.Intent intent = MetaActivityManager.obtainSplashLaunchIntent(packageName, ctx);
+        if (intent != null) return intent;
+        com.bgmi.BoxApplication.debugLog(TAG, "splash intent null (attempt 1) - clearing stale virtual process");
+        try {
+            MetaActivityManager.killAppByPkg(packageName);
+        } catch (Throwable ignored) {}
+        try {
+            Thread.sleep(350);
+        } catch (InterruptedException ignored) {}
+        intent = MetaActivityManager.obtainSplashLaunchIntent(packageName, ctx);
+        if (intent != null) return intent;
+        com.bgmi.BoxApplication.debugLog(TAG, "splash intent null (attempt 2) - re-checking virtual clone");
+        try {
+            if (!isVirtualInstalled(packageName)) installInVirtual(packageName);
+        } catch (Throwable ignored) {}
+        try {
+            MetaActivityManager.killAppByPkg(packageName);
+        } catch (Throwable ignored) {}
+        try {
+            Thread.sleep(350);
+        } catch (InterruptedException ignored) {}
+        intent = MetaActivityManager.obtainSplashLaunchIntent(packageName, ctx);
+        com.bgmi.BoxApplication.debugLog(TAG, "splash retry result: " + (intent != null ? "intent" : "null"));
+        return intent;
     }
 
     private boolean hasEngineLib() {
