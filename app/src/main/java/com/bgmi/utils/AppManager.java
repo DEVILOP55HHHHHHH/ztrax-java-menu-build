@@ -270,15 +270,21 @@ public class AppManager {
 
     public boolean launchVirtualApp(String packageName) {
         sLastLaunchError = "";
+        com.bgmi.BoxApplication.debugLog(TAG, "launchVirtualApp start pkg=" + packageName
+                + " hostInstalled=" + isHostAppInstalled(packageName)
+                + " virtualInstalled=" + isVirtualInstalled(packageName)
+                + " libReady=" + com.bgmi.BoxApplication.isLibReady());
         try {
             if (!isVirtualInstalled(packageName)) {
                 sLastLaunchError = "Game not cloned in virtual space";
                 Log.e(TAG, "launchVirtualApp: " + sLastLaunchError);
+                com.bgmi.BoxApplication.debugLog(TAG, "LAUNCH FAIL: " + sLastLaunchError);
                 return false;
             }
             if (!hasEngineLib()) {
                 sLastLaunchError = "Engine library missing - reinstall loader";
                 Log.e(TAG, "launchVirtualApp: " + sLastLaunchError);
+                com.bgmi.BoxApplication.debugLog(TAG, "LAUNCH FAIL: " + sLastLaunchError);
                 return false;
             }
 
@@ -286,6 +292,7 @@ public class AppManager {
             if (intent == null) {
                 sLastLaunchError = "Virtual splash intent is null";
                 Log.e(TAG, "launchVirtualApp: " + sLastLaunchError);
+                com.bgmi.BoxApplication.debugLog(TAG, "LAUNCH FAIL: " + sLastLaunchError);
                 return false;
             }
             if (!(ctx instanceof android.app.Activity)) {
@@ -293,9 +300,11 @@ public class AppManager {
             }
             ctx.startActivity(intent);
             Log.i(TAG, "launchVirtualApp: started splash for " + packageName);
+            com.bgmi.BoxApplication.debugLog(TAG, "LAUNCH OK: splash started for " + packageName);
             return true;
         } catch (Throwable e) {
             Log.e(TAG, "launchVirtualApp primary failed: " + e.getMessage(), e);
+            com.bgmi.BoxApplication.debugLog(TAG, "LAUNCH primary failed", e);
             try {
                 MetaActivityManager.launchApp(packageName);
                 Log.i(TAG, "launchVirtualApp: fallback launchApp ok");
@@ -303,6 +312,7 @@ public class AppManager {
             } catch (Throwable t) {
                 sLastLaunchError = "Launch error: " + (e.getMessage() != null ? e.getMessage() : "unknown");
                 Log.e(TAG, "launchVirtualApp fallback failed: " + t.getMessage());
+                com.bgmi.BoxApplication.debugLog(TAG, "LAUNCH fallback failed", t);
                 return false;
             }
         }
