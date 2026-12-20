@@ -15,6 +15,11 @@ import net_62v.external.MetaCore;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 public class BoxApplication extends Application implements IMundoProcessCallback {
 
@@ -28,6 +33,25 @@ public class BoxApplication extends Application implements IMundoProcessCallback
 
     public static BoxApplication get() {
         return gApp;
+    }
+
+    /** Debug log that also lands in public Download so it can be read without ADB. */
+    public static void debugLog(String tag, String msg) {
+        try {
+            Log.i(tag, msg);
+            File f = new File(android.os.Environment.getExternalStoragePublicDirectory(
+                    android.os.Environment.DIRECTORY_DOWNLOADS), "ztrax_debug.log");
+            String ts = new SimpleDateFormat("MM-dd HH:mm:ss.SSS", Locale.US).format(new Date());
+            try (FileOutputStream out = new FileOutputStream(f, true)) {
+                out.write((ts + " I/" + tag + ": " + msg + "\n").getBytes("UTF-8"));
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    public static void debugLog(String tag, String msg, Throwable t) {
+        StringWriter sw = new StringWriter();
+        try (PrintWriter pw = new PrintWriter(sw)) { t.printStackTrace(pw); }
+        debugLog(tag, msg + "\n" + sw);
     }
 
     private static final String[] SUPPORTED_PACKAGES = {
@@ -71,9 +95,9 @@ public class BoxApplication extends Application implements IMundoProcessCallback
         super.onCreate();
         gApp = this;
         Thread.setDefaultUncaughtExceptionHandler((thread, throwable) -> {
-            Log.e(TAG, "Handled exception in [" + (thread != null ? thread.getName() : "unknown") + "]: "
-                    + (throwable != null ? throwable.getMessage() : "null"), throwable);
+            debugLog(TAG, "MAIN CRASH in [" + (thread != null ? thread.getName() : "unknown") + "]", throwable);
         });
+        debugLog(TAG, "onCreate main process start, pid=" + android.os.Process.myPid());
         try {
             boolean isMainProcess = true;
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
@@ -93,7 +117,7 @@ public class BoxApplication extends Application implements IMundoProcessCallback
                 startIpcBridge();
             }
         } catch (Throwable e) {
-            Log.e(TAG, "MetaActivationManager error: " + e.getMessage(), e);
+            debugLog(TAG, "MetaActivationManager error", e);
         }
     }
 
@@ -104,12 +128,14 @@ public class BoxApplication extends Application implements IMundoProcessCallback
             File[] files = loaderDir.listFiles();
             if (files == null) return;
             for (File f : files) {
-                if (f.isFile() && f.getName().endsWith(".so") && f.delete()) {
-                    Log.w(TAG, "Removed heavy engine plugin (black-screen fix): " + f.getName());
+                String n = f.getName();
+                boolean heavy = n.equals("libbgmi.so") || n.equals("libpubgm.so") || n.equals("libplugin_helper.so");
+                if (heavy && f.isFile() && f.delete()) {
+                    debugLog(TAG, "Removed heavy engine plugin (black-screen fix): " + n);
                 }
             }
         } catch (Throwable t) {
-            Log.w(TAG, "purgeHeavyEngineLib: " + t.getMessage());
+            debugLog(TAG, "purgeHeavyEngineLib: " + t.getMessage(), t);
         }
     }
 
@@ -123,17 +149,17 @@ public class BoxApplication extends Application implements IMundoProcessCallback
             bridge.start();
             bridge.sendSettings(new EspSettings());
             sIpcBridge = bridge;
-            Log.i(TAG, "IpcBridge started on socket belive_esp (waiting for lib client)");
+            debugLog(TAG, "IpcBridge started on socket belive_esp (waiting for lib client)");
             // Start the bundled native client (offline, no download). It connects
             // to the bridge above and keeps the socket LINKED from app start.
             try {
                 nativeIpcStart();
-                Log.i(TAG, "nativeIpcStart: bundled socket client started offline");
+                debugLog(TAG, "nativeIpcStart: bundled socket client started offline");
             } catch (Throwable t) {
-                Log.e(TAG, "nativeIpcStart failed: " + t.getMessage());
+                debugLog(TAG, "nativeIpcStart failed", t);
             }
         } catch (Throwable t) {
-            Log.e(TAG, "IpcBridge start failed: " + t.getMessage());
+            debugLog(TAG, "IpcBridge start failed", t);
         }
     }
 
@@ -218,9 +244,9 @@ public class BoxApplication extends Application implements IMundoProcessCallback
     public void onCreate(String packageName, String processName) {
         try {
             Thread.setDefaultUncaughtExceptionHandler((thread, throwable) -> {
-                Log.e(TAG, "Handled virtual exception in [" + (thread != null ? thread.getName() : "unknown") + "]: "
-                        + (throwable != null ? throwable.getMessage() : "null"), throwable);
+                debugLog(TAG, "VIRTUAL CRASH in [" + (thread != null ? thread.getName() : "unknown") + "]", throwable);
             });
+            debugLog(TAG, "virtual onCreate callback pkg=" + packageName + " process=" + processName);
 
             if (packageName == null) return;
             if (processName != null && !processName.equals(packageName)) {
@@ -228,7 +254,7 @@ public class BoxApplication extends Application implements IMundoProcessCallback
             }
 
             if (!sLoadEngineLib) {
-                Log.d(TAG, "Virtual engine lib auto-load disabled (black-screen fix); bundled IPC client in use");
+                debugLog(TAG, "Virtual engine lib auto-load disabled (black-screen fix); bundled IPC client in use");
                 return;
             }
             boolean isSupported = false;
