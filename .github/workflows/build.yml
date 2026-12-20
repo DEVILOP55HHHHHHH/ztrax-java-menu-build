@@ -20,15 +20,24 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Install SDK packages
-        # GitHub-hosted ubuntu runners already ship the Android SDK and
-        # cmdline-tools. Do NOT use android-actions/setup-android@v3 here:
-        # it runs the removed `sdkmanager tools` package and fails with
-        # "Failed to find package 'tools'".
-
+      - name: Locate Android SDK tools
+        id: sdk
         run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;24.0.8215888"
+          echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
+          SDKMGR=$(find /usr/local/lib/android/sdk/cmdline-tools -type f -name sdkmanager 2>/dev/null | sort -V | tail -1)
+          if [ -z "$SDKMGR" ]; then
+            echo "::error::sdkmanager not found on runner"
+            exit 1
+          fi
+          echo "sdkmanager=$SDKMGR"
+          echo "$(dirname "$SDKMGR")" >> "$GITHUB_PATH"
+          echo "path=$(dirname "$SDKMGR")" >> "$GITHUB_OUTPUT"
+
+      - name: Install SDK packages
+        run: |
+          yes | "${{ steps.sdk.outputs.path }}/sdkmanager" --licenses > /dev/null 2>&1 || true
+          "${{ steps.sdk.outputs.path }}/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "ndk;24.0.8215888"
 
       - name: Make gradlew executable
         run: chmod +x ./gradlew
