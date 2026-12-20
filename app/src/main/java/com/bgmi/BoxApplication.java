@@ -22,6 +22,8 @@ public class BoxApplication extends Application implements IMundoProcessCallback
     public static BoxApplication gApp;
     public static volatile boolean sSdkActivated = false;
     private static volatile boolean sLibLoaded = false;
+    private static volatile boolean sNativeLoaded = false;
+    private static volatile boolean sLoadEngineLib = false; // default OFF: heavy lib black-screens on launch
     private static volatile IpcBridge sIpcBridge;
 
     public static BoxApplication get() {
@@ -37,6 +39,8 @@ public class BoxApplication extends Application implements IMundoProcessCallback
     static {
         try {
             System.loadLibrary("PRIVATE_SRC_FILES");
+            sNativeLoaded = true;
+            Log.i(TAG, "Bundled IPC client loaded offline from libPRIVATE_SRC_FILES.so");
         } catch (Throwable t) {
             Log.e(TAG, "loadLibrary PRIVATE_SRC_FILES failed: " + t.getMessage());
         }
@@ -81,11 +85,31 @@ public class BoxApplication extends Application implements IMundoProcessCallback
             if (isMainProcess) {
                 MetaActivationManager.activateSdk(getSdkKey());
                 sSdkActivated = true;
-                ensureEngineLibrary();
+                // No engine download / seeding. The belive_esp client is already
+                // compiled into libPRIVATE_SRC_FILES.so and is loaded offline at
+                // app startup. Seeding the heavy libbgmi.so made the game launch
+                // black-screen on this device, so it is disabled by default.
+                purgeHeavyEngineLib();
                 startIpcBridge();
             }
         } catch (Throwable e) {
             Log.e(TAG, "MetaActivationManager error: " + e.getMessage(), e);
+        }
+    }
+
+    /** Remove any previously seeded heavy engine plugin so the game launches clean. */
+    private static void purgeHeavyEngineLib() {
+        try {
+            File loaderDir = new File(gApp.getFilesDir(), "loader");
+            File[] files = loaderDir.listFiles();
+            if (files == null) return;
+            for (File f : files) {
+                if (f.isFile() && f.getName().endsWith(".so") && f.delete()) {
+                    Log.w(TAG, "Removed heavy engine plugin (black-screen fix): " + f.getName());
+                }
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "purgeHeavyEngineLib: " + t.getMessage());
         }
     }
 
@@ -100,9 +124,14 @@ public class BoxApplication extends Application implements IMundoProcessCallback
             bridge.sendSettings(new EspSettings());
             sIpcBridge = bridge;
             Log.i(TAG, "IpcBridge started on socket belive_esp (waiting for lib client)");
-            // NOTE: do NOT start the loader-process client here. The single-client
-            // socket must stay free for the engine lib loaded inside the virtual
-            // game process (see ensureEngineLibrary / onCreate callback).
+            // Start the bundled native client (offline, no download). It connects
+            // to the bridge above and keeps the socket LINKED from app start.
+            try {
+                nativeIpcStart();
+                Log.i(TAG, "nativeIpcStart: bundled socket client started offline");
+            } catch (Throwable t) {
+                Log.e(TAG, "nativeIpcStart failed: " + t.getMessage());
+            }
         } catch (Throwable t) {
             Log.e(TAG, "IpcBridge start failed: " + t.getMessage());
         }
@@ -138,6 +167,16 @@ public class BoxApplication extends Application implements IMundoProcessCallback
     /** Shared bridge used by the floating menu (single server on belive_esp). */
     public static IpcBridge getIpcBridge() {
         return sIpcBridge;
+    }
+
+    /** True when the bundled native lib (with the IPC client) loaded successfully. */
+    public static boolean isLibReady() {
+        return sNativeLoaded;
+    }
+
+    /** Optional: enable the heavy engine lib inside the virtual game (may black-screen). */
+    public static void setEngineLibLoading(boolean enabled) {
+        sLoadEngineLib = enabled;
     }
 
     /** Forward a settings snapshot from the Java menu to the connected native lib. */
@@ -188,6 +227,10 @@ public class BoxApplication extends Application implements IMundoProcessCallback
                 return;
             }
 
+            if (!sLoadEngineLib) {
+                Log.d(TAG, "Virtual engine lib auto-load disabled (black-screen fix); bundled IPC client in use");
+                return;
+            }
             boolean isSupported = false;
             for (String pkg : SUPPORTED_PACKAGES) {
                 if (pkg.equals(packageName)) {
