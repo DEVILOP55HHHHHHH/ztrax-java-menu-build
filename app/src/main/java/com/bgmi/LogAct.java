@@ -346,6 +346,7 @@ public class LogAct extends AppCompatActivity {
 
     private void openMainPanel() {
         Intent i = new Intent(LogAct.this, MAct.class);
+        if (getIntent() != null) i.putExtras(getIntent());
         startActivity(i);
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
         finish();
