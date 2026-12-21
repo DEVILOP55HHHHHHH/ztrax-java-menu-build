@@ -98,6 +98,7 @@ public class BoxApplication extends Application implements IMundoProcessCallback
             debugLog(TAG, "MAIN CRASH in [" + (thread != null ? thread.getName() : "unknown") + "]", throwable);
         });
         debugLog(TAG, "onCreate main process start, pid=" + android.os.Process.myPid());
+        quarantineCrashLibs();
         try {
             boolean isMainProcess = true;
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
@@ -118,6 +119,33 @@ public class BoxApplication extends Application implements IMundoProcessCallback
             }
         } catch (Throwable e) {
             debugLog(TAG, "MetaActivationManager error", e);
+        }
+    }
+
+    /**
+     * The downloaded engine plugin calls system()/posix_spawn() from a JNI thread
+     * inside the virtual game. On this device libsigchain resets SIGSEGV to
+     * SIG_DFL for the spawned children, producing a repeated crash loop.
+     * Quarantine it from every supported virtual app before any launch.
+     */
+    private void quarantineCrashLibs() {
+        try {
+            for (String pkg : SUPPORTED_PACKAGES) {
+                File libDir = new File("/data/user/0/" + getPackageName()
+                        + "/app_interior/" + pkg + "/lib");
+                if (!libDir.isDirectory()) continue;
+                String[] bad = {"libARSHENGINE.so", "libplugin_helper.so"};
+                for (String name : bad) {
+                    File f = new File(libDir, name);
+                    if (!f.exists() || !f.isFile()) continue;
+                    File disabled = new File(libDir, name + ".disabled");
+                    if (disabled.exists()) disabled.delete();
+                    boolean ok = f.renameTo(disabled);
+                    debugLog(TAG, "Quarantined " + name + " for " + pkg + ": " + ok);
+                }
+            }
+        } catch (Throwable t) {
+            debugLog(TAG, "quarantineCrashLibs failed", t);
         }
     }
 
