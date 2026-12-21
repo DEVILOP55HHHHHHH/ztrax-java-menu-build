@@ -148,6 +148,11 @@ public class MAct extends AppCompatActivity {
 
         selectGame(GameChoice.BGMI);
         startFloatingMenuIfAllowed();
+
+        // ADB/debug hook: am start -n com.bgmi/.MAct --ez auto_launch true
+        if (getIntent() != null && getIntent().getBooleanExtra("auto_launch", false)) {
+            uiHandler.postDelayed(() -> launchSelectedGame(selectedGame), 800);
+        }
     }
 
     private void animateEntrance() {
