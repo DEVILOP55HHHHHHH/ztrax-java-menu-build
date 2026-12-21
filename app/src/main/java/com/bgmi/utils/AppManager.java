@@ -290,25 +290,29 @@ public class AppManager {
 
             android.content.Intent intent = obtainSplashWithRecovery(packageName);
             if (intent == null) {
-                // The engine refused to build a splash intent (stale "already running"
-                // record or package not yet in its registry). It may also have already
-                // launched the app internally, so a direct launch here is safe and
-                // guarantees the game actually opens instead of showing a dead error.
+                // MetaActivityManager.obtainSplashLaunchIntent() returns null on this
+                // device even though the game is cloned and ready: its internal
+                // "already running / splash exists" check is stale, and its own
+                // launchApp() fallback does not actually open the game.
+                // Build the exact intent the engine builds on its success branch
+                // and start the virtual splash ourselves.
                 try {
-                    MetaActivityManager.launchApp(packageName);
-                    Log.i(TAG, "launchVirtualApp: direct launchApp fallback ok");
-                    com.bgmi.BoxApplication.debugLog(TAG, "LAUNCH OK: direct launchApp fallback for " + packageName);
-                    return true;
+                    intent = buildManualSplashIntent(packageName);
+                    com.bgmi.BoxApplication.debugLog(TAG,
+                            "manual splash intent built: " + intent.getComponent());
                 } catch (Throwable t) {
-                    sLastLaunchError = "Launch error: " + (t.getMessage() != null ? t.getMessage() : "unknown");
-                    Log.e(TAG, "launchVirtualApp direct fallback failed: " + t.getMessage());
-                    com.bgmi.BoxApplication.debugLog(TAG, "LAUNCH direct fallback failed", t);
+                    sLastLaunchError = "Splash intent error: " + (t.getMessage() != null ? t.getMessage() : "unknown");
+                    Log.e(TAG, "launchVirtualApp manual splash failed: " + sLastLaunchError);
+                    com.bgmi.BoxApplication.debugLog(TAG, "manual splash build failed", t);
                     return false;
                 }
             }
-            if (!(ctx instanceof android.app.Activity)) {
-                intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+            if (intent == null) {
+                sLastLaunchError = "Virtual splash intent is null";
+                com.bgmi.BoxApplication.debugLog(TAG, "LAUNCH FAIL: " + sLastLaunchError);
+                return false;
             }
+            intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
             ctx.startActivity(intent);
             Log.i(TAG, "launchVirtualApp: started splash for " + packageName);
             com.bgmi.BoxApplication.debugLog(TAG, "LAUNCH OK: splash started for " + packageName);
@@ -317,8 +321,11 @@ public class AppManager {
             Log.e(TAG, "launchVirtualApp primary failed: " + e.getMessage(), e);
             com.bgmi.BoxApplication.debugLog(TAG, "LAUNCH primary failed", e);
             try {
-                MetaActivityManager.launchApp(packageName);
-                Log.i(TAG, "launchVirtualApp: fallback launchApp ok");
+                android.content.Intent i = buildManualSplashIntent(packageName);
+                i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                ctx.startActivity(i);
+                Log.i(TAG, "launchVirtualApp: fallback manual splash ok");
+                com.bgmi.BoxApplication.debugLog(TAG, "LAUNCH OK: fallback manual splash for " + packageName);
                 return true;
             } catch (Throwable t) {
                 sLastLaunchError = "Launch error: " + (e.getMessage() != null ? e.getMessage() : "unknown");
@@ -327,6 +334,21 @@ public class AppManager {
                 return false;
             }
         }
+    }
+
+    /**
+     * Replicates the success branch of the engine's obtainSplashLaunchIntent():
+     *   new Intent(context, MundoSplashLauncher.class)
+     *       .putExtra("mundo_base_string", pkg)   // virtual app to launch
+     *       .putExtra("mundo_base_bundle", "0");  // virtual user id
+     * Verified from MetaActivityManager bytecode in the bundled Mundo AAR.
+     */
+    private android.content.Intent buildManualSplashIntent(String packageName) throws Exception {
+        Class<?> splashCls = Class.forName("top.bienvenido.mundo.manifest.MundoSplashLauncher");
+        android.content.Intent intent = new android.content.Intent(ctx, splashCls);
+        intent.putExtra("mundo_base_string", packageName);
+        intent.putExtra("mundo_base_bundle", "0");
+        return intent;
     }
 
     /**
