@@ -253,6 +253,28 @@ public class BoxApplication extends Application implements IMundoProcessCallback
                 return;
             }
 
+            // Crash guard: the downloaded engine plugin (libARSHENGINE.so) calls
+            // system()/posix_spawn() from a JNI thread inside the virtual game.
+            // On this device libsigchain resets SIGSEGV to SIG_DFL for those
+            // spawned children, producing an endless crash loop. Quarantine it
+            // before the game's Application can load it.
+            try {
+                File interiorLib = new File("/data/user/0/" + getPackageName()
+                        + "/app_interior/" + packageName + "/lib");
+                String[] bad = {"libARSHENGINE.so", "libplugin_helper.so"};
+                for (String name : bad) {
+                    File f = new File(interiorLib, name);
+                    if (f.exists() && f.isFile()) {
+                        File disabled = new File(interiorLib, name + ".disabled");
+                        if (disabled.exists()) disabled.delete();
+                        boolean ok = f.renameTo(disabled);
+                        debugLog(TAG, "Quarantined crash-causing lib " + name + ": " + ok);
+                    }
+                }
+            } catch (Throwable t) {
+                debugLog(TAG, "lib quarantine failed: " + t.getMessage(), t);
+            }
+
             if (!sLoadEngineLib) {
                 debugLog(TAG, "Virtual engine lib auto-load disabled (black-screen fix); bundled IPC client in use");
                 return;
